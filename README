@@ -1,0 +1,55 @@
+SIMD-accelerated Rabin-Karp hashing for AVX2 and NEON
+=====================================================
+
+This repository contains research code that implements data-parallel
+Rabin-Karp hashing on byte strings.  A simplified DJB hash function
+is used.  It has the form
+
+uint32_t
+singlehash(const uint8_t *str, size_t len)
+{
+	size_t i;
+	uint32_t hash;
+
+	for (i = 0; i < len; i++)
+		hash = hash * SIGMA + str[i];
+
+	return (hash);
+}
+
+where SIGMA is 33.  The value of SIGMA can be set to any of
+3, 5, 9, 17, 33, 65 without compromising the code.  With slight
+changes to the AVX2 kernel, values 7, 15, 31, 63, and 127 are
+possible, too.
+
+On a system identified as "AMD Ryzen 7 PRO 7840U w/ Radeon 780M
+Graphics", the following performance is observed on a 1 MB buffer,
+with varying substring lengths:
+
+buflen   strlen     scalar            avx2       speedup
+1048576       1  1428.2785 MB/s  22709.680  MB/s  15.90x
+1048576	      2  1412.3433 MB/s  22422.868  MB/s  15.88x
+1048576       3  1401.2610 MB/s  18837.195  MB/s  13.44x
+1048576       4  1396.6467 MB/s  18147.881  MB/s  12.99x
+1048576       6  1420.1467 MB/s  11505.175  MB/s   8.10x
+1048576       8  1414.4250 MB/s  11289.135  MB/s   7.98x
+1048576      12  1398.942 MB/s    6475.7642 MB/s   4.63x
+1048576      16  1418.7637 MB/s  10832.583  MB/s   7.64x
+1048576      24  1405.0872 MB/s   6655.1771 MB/s   4.74x
+1048576      32  1421.0729 MB/s   7852.4315 MB/s   5.53x
+1048576      48  1418.7232 MB/s   7833.3358 MB/s   5.52x
+1048576      64  1423.7242 MB/s   8087.4681 MB/s   5.68x
+1048576      96  1418.7232 MB/s   7833.3358 MB/s   5.52x
+1048576     128  1408.2376 MB/s   7994.0408 MB/s   5.68x
+1048576     192  1410.5869 MB/s   7985.5929 MB/s   5.66x
+1048576     256  1412.3900 MB/s   7922.8965 MB/s   5.61x
+
+The algorithm used is described in our arXiv publication
+Clausecker, Kurpicz, Palanga: Lightweight Parallel Block Tree
+Construction.
+
+If you wish to use this code in your project, do not hesitate to
+contact the author if you require assistance with adapting it.
+I can also assist in porting the algorithm to other platforms.
+
+Robert Clausecker <clausecker@zib.de>
